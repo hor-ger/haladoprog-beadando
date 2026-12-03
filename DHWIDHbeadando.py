@@ -12,7 +12,7 @@ CSV_PATH = Path(r"C:\git\haladoprog-beadando\tmdb_movies.csv")
 
 
 def load_movies_df(csv_path: Path) -> pd.DataFrame:
-    """Beolvassa és tisztítja a filmeket tartalmazó CSV fájlt."""
+  
     df = pd.read_csv(csv_path, encoding="utf-8-sig")
     df["title"] = df["title"].fillna("Ismeretlen cím").astype(str)
     df["genres"] = df["genres"].fillna("").astype(str)
@@ -24,7 +24,7 @@ def load_movies_df(csv_path: Path) -> pd.DataFrame:
 
 
 def get_available_genres(df: pd.DataFrame) -> list[str]:
-    """Kigyűjti az egyedi műfajokat ABC-sorrendben."""
+   
     genres_set = set()
     for raw in df["genres"]:
         for g in raw.split("|"):
