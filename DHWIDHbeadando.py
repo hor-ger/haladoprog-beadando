@@ -35,13 +35,7 @@ def get_available_genres(df: pd.DataFrame) -> list[str]:
 
 
 def build_features(df: pd.DataFrame, selected_genres: list[str]) -> np.ndarray:
-    """
-    Jellemzőmátrix (X) előállítása NumPy tömbökkel:
-    1. Súlyozott műfaj-egyezési pontszám (1. hely: 5, 2.: 4, 3.: 3, 4.: 2, 5.: 1)
-    2. Hány kiválasztott műfaj található a filmben
-    3. log1p(vote_count)
-    4. popularity
-    """
+
     top5 = [g.strip().lower() for g in selected_genres[:5] if g.strip()]
     weights = {genre: float(5 - idx) for idx, genre in enumerate(top5)}
 
@@ -66,10 +60,6 @@ def build_features(df: pd.DataFrame, selected_genres: list[str]) -> np.ndarray:
 def run_linear_regression_top20(
     df: pd.DataFrame, selected_genres: list[str], top_n: int = 20
 ) -> tuple[list[dict], dict]:
-    """
-    Lineáris regresszió tanítása és predikciója, majd a kiválasztott műfajokra
-    szűrt Top 20 film visszaadása.
-    """
     clean_selected = [g.strip() for g in selected_genres[:5] if g.strip()]
     if not clean_selected:
         return [], {"mse": 0.0, "r2": 0.0, "candidates_count": 0}
@@ -78,7 +68,6 @@ def run_linear_regression_top20(
     X = build_features(data, clean_selected)
     y = data["vote_average"].to_numpy(dtype=float)
 
-    # Kiértékelés train/test bontáson (ha elég sor van)
     if len(data) >= 10:
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=0.2, random_state=42
@@ -91,12 +80,10 @@ def run_linear_regression_top20(
     else:
         mse, r2 = 0.0, 0.0
 
-    # Teljes adathalmazon betanított modell a rangsoroláshoz
     model = LinearRegression()
     model.fit(X, y)
     data["predicted_score"] = model.predict(X)
 
-    # Szűrés: legalább az egyik kiválasztott műfaj szerepeljen a filmben
     selected_lower = {g.lower() for g in clean_selected}
     mask = data["genres"].apply(
         lambda s: any(part.strip().lower() in selected_lower for part in s.split("|"))
